@@ -1,0 +1,20 @@
+{
+  "akurasi_latih": 0.5257,
+  "akurasi_uji": 0.3445,
+  "akurasi_baseline": 0.4329,
+  "kelas_baseline": "STABIL",
+  "max_depth": 3,
+  "jumlah_latih": 1343,
+  "jumlah_uji": 328,
+  "fitur": [
+    "harga_ini",
+    "perubahan_1bln",
+    "perubahan_3bln",
+    "bulan"
+  ],
+  "kelas": [
+    "NAIK",
+    "STABIL",
+    "TURUN"
+  ]
+}

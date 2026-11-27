@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediksi Arah Harga Beras Medium Jawa Timur</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 860px; margin: 30px auto; padding: 0 16px; color: #222; background: #f7f8fa; }
+        .kartu { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        h1 { margin: 0 0 6px; font-size: 24px; }
+        .catatan { color: #555; font-size: 14px; margin-bottom: 16px; }
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+        input, select { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { margin-top: 16px; padding: 10px 20px; background: #1d6f42; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 15px; }
+        button:hover { background: #155632; }
+        .sukses { margin-top: 16px; padding: 12px; background: #e6f4ea; color: #137333; border-radius: 6px; font-size: 16px; }
+        .error { margin-top: 16px; padding: 12px; background: #fce8e6; color: #c5221f; border-radius: 6px; font-size: 14px; }
+        .baris-grafik { display: flex; align-items: center; margin: 8px 0; font-size: 14px; }
+        .label-tahun { width: 50px; font-weight: bold; }
+        .label-harga { width: 95px; text-align: right; }
+        .wadah-batang { flex: 1; background: #eee; border-radius: 4px; height: 22px; margin: 0 10px; overflow: hidden; }
+        .batang { background: #2b7de9; height: 100%; }
+        .grid-metrik { display: flex; gap: 16px; margin-bottom: 16px; }
+        .kotak-metrik { flex: 1; background: #f1f3f4; padding: 14px; border-radius: 6px; text-align: center; }
+        .angka-metrik { font-size: 24px; font-weight: bold; margin-top: 4px; }
+        img { max-width: 100%; border: 1px solid #ddd; border-radius: 6px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="kartu">
+        <h1>Prediksi Arah Harga Beras Medium Jawa Timur</h1>
+        <p class="catatan">Prediksi ini berdasarkan pola data historis harga BPS Jawa Timur, bukan kepastian.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <label for="harga_ini">Harga bulan ini (Rp/kg, rentang 4.000 - 20.000)</label>
+            <input type="number" id="harga_ini" name="harga_ini" value="{{ harga_ini }}" step="100" required>
+
+            <label for="harga_1bln">Harga 1 bulan lalu (Rp/kg, rentang 4.000 - 20.000)</label>
+            <input type="number" id="harga_1bln" name="harga_1bln" value="{{ harga_1bln }}" step="100" required>
+
+            <label for="harga_3bln">Harga 3 bulan lalu (Rp/kg, rentang 4.000 - 20.000)</label>
+            <input type="number" id="harga_3bln" name="harga_3bln" value="{{ harga_3bln }}" step="100" required>
+
+            <label for="bulan">Bulan saat ini (1-12)</label>
+            <select id="bulan" name="bulan">
+                {% for b in daftar_bulan %}
+                    <option value="{{ b }}" {% if b == bulan %}selected{% endif %}>Bulan {{ b }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Prediksi</button>
+        </form>
+
+        {% if pesan_error %}
+            <div class="error">{{ pesan_error }}</div>
+        {% endif %}
+
+        {% if hasil %}
+            <div class="sukses">Prediksi arah harga bulan depan: <strong>{{ hasil }}</strong></div>
+        {% endif %}
+    </div>
+
+    <div class="kartu">
+        <h2>Rata-Rata Harga Beras Medium per Tahun</h2>
+        {% for item in grafik_tahunan %}
+            <div class="baris-grafik">
+                <span class="label-tahun">{{ item.tahun }}</span>
+                <div class="wadah-batang"><div class="batang" style="width: {{ item.persen }}%;"></div></div>
+                <span class="label-harga">Rp {{ item.harga }}/kg</span>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="kartu">
+        <h2>Evaluasi Model (Decision Tree, max_depth={{ max_depth }})</h2>
+        <div class="grid-metrik">
+            <div class="kotak-metrik">
+                <div>Akurasi Uji</div>
+                <div class="angka-metrik">{{ akurasi_uji }}%</div>
+            </div>
+            <div class="kotak-metrik">
+                <div>Baseline (Selalu Tebak {{ kelas_baseline }})</div>
+                <div class="angka-metrik">{{ akurasi_baseline }}%</div>
+            </div>
+        </div>
+
+        <p><strong>Confusion Matrix (Data Uji)</strong></p>
+        <img src="{% static 'confusion_matrix.png' %}" alt="Confusion Matrix">
+
+        <p style="margin-top: 16px;"><strong>Pohon Keputusan (max_depth={{ max_depth }})</strong></p>
+        <img src="{% static 'pohon_keputusan.png' %}" alt="Pohon Keputusan">
+    </div>
+</body>
+</html>
